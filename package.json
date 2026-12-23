@@ -49,7 +49,7 @@
     "lint:check": "oxlint && oxfmt --check",
     "test:nuxt": "nuxt prepare tests/fixtures/app && bun test tests/nuxt.test.ts",
     "types:nuxt": "nuxt prepare tests/fixtures/app && nuxt typecheck tests/fixtures/app",
-    "test:package": "bun test tests/package.test.ts",
+    "test:package": "bun run build && bun test ./tests/package/consumer.package-test.ts",
     "test:spa": "SURFACE_TEST_SPA=true bun run test:nuxt",
     "test:hmr": "SURFACE_TEST_DEV=true bun run test:nuxt",
     "test:validation": "bun test tests/validation.test.ts"
@@ -64,6 +64,7 @@
     "@tsconfig/bun": "^1.0.10",
     "@types/bun": "^1.4.0",
     "h3": "^1.15.4",
+    "npm-consumer": "^1.0.3",
     "nuxt": "4.5.2",
     "nuxt-request-context": "0.4.0",
     "oxfmt": "^0.71.0",

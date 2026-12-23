@@ -53,7 +53,7 @@ jobs:
       - name: Install browser
         run: bunx playwright install --with-deps chromium
 
-      - name: Test public exports
+      - name: Test packed package
         run: bun run test:package
 
       - name: Test SSR and hydration

@@ -15,6 +15,7 @@ Do not catalog files or restate information evident from their names and locatio
 - Keep focused module tests beside their source as `*.test.ts`.
 - Keep integration, package-boundary, and type-inference tests in `tests/`.
 - Name compile-only tests `*.type-test.ts`.
+- Name the test of the packed package `*.package-test.ts`; its fixtures in `tests/package/fixtures/` import the package by name.
 - Keep `src/index.ts` limited to explicit public exports.
 - Treat `package.json` exports and supported runtimes as public contracts.
 
@@ -53,6 +54,7 @@ Describe the user-visible change.
 
 ## Tests
 
+- Add a scenario to the package test only if it can pass on the sources and fail because of how the package is built, published, installed, resolved, or imported; npm-consumer's [guide to choosing what to test](https://github.com/IlyaSemenov/npm-consumer#choosing-what-to-test) lists such scenarios.
 - Add a `describe` block where the file gives a reason for it: several APIs or behaviors in one file, or a fixture that belongs to some cases but not all.
   Name such a block after what it covers and keep its fixtures inside it.
 - Distinguish several same-kind values by role rather than by order.
@@ -64,7 +66,7 @@ Describe the user-visible change.
 
 - Run the `types` script when public types or TypeScript configuration change.
 - Run the `test` script when behavior changes.
-- Run the `build` script when package exports, declarations, or supported runtimes change.
+- Run the `test:package` script when package exports, published files, declarations, dependencies, or supported runtimes change; it builds the package first.
 
 ## Surface contracts
 
@@ -88,7 +90,7 @@ Describe the user-visible change.
 
 ## Integration checks
 
-- Run `build` before checking public exports or running Nuxt fixture tests.
+- Run `build` before running Nuxt fixture tests.
 - Run `test:nuxt`, `types:nuxt`, `test:spa`, `test:hmr`, and `test:validation` for changes to Nuxt integration or selection lifecycle.
 - Run Nuxt integration tests directly against the fixture with the project's dependencies.
 - Keep npm publishing, credentials, repository setup, and release operations outside implementation checks.
