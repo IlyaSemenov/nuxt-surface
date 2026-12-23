@@ -19,7 +19,9 @@ permissions:
 jobs:
   test-and-release:
     name: Test and Release
-    runs-on: ubuntu-latest
+    # Not `ubuntu-latest`: Playwright supports only certain Ubuntu versions, and fails to install the browser on a newer one.
+    # Before raising the version, update Playwright to a release that supports it.
+    runs-on: ubuntu-26.04
 
     steps:
       - name: Checkout
