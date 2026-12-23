@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test"
+import { describe, expect, onTestFinished, test } from "bun:test"
 import { unlink, writeFile } from "node:fs/promises"
 import { resolve } from "node:path"
 
@@ -155,7 +155,8 @@ describe(`${dev ? "development" : spa ? "SPA" : "SSR"} surface module`, async ()
                 return app?.payload.error?.message ?? document.body.textContent
               })),
           )
-          .toContain("unknown surface ID")
+          // Production responses hide the messages of unhandled server errors.
+          .toContain(spa || dev ? "unknown surface ID" : "Server Error")
         expect(await page.locator("#page").count()).toBe(0)
       } finally {
         await context.close()
@@ -208,11 +209,23 @@ describe(`${dev ? "development" : spa ? "SPA" : "SSR"} surface module`, async ()
   if (dev)
     test("Nuxt HMR reapplies the generated tree without reselecting the document surface", async () => {
       const file = resolve(rootDir, "app/pages/trees/site/hot.vue")
-      const page = await createPage("/")
       const original = `<template>
   <p id="page">site-hot</p>
 </template>
 `
+      // Nuxt 4.7.1 reloads the document instead of applying HMR when the first page is added after startup.
+      // Remove this page after updating Nuxt to a release with https://github.com/nuxt/nuxt/pull/37472.
+      const warmupFile = resolve(rootDir, "app/pages/trees/site/warmup.vue")
+      onTestFinished(() => unlink(warmupFile).catch(() => {}))
+      const warmupPage = await createPage("/")
+      await writeFile(warmupFile, original)
+      await warmupPage.waitForFunction(() =>
+        (document.querySelector("#__nuxt") as any)?.__vue_app__?.$nuxt?.$router?.hasRoute(
+          "trees-site-warmup",
+        ),
+      )
+      await warmupPage.close()
+      const page = await createPage("/")
       try {
         await page.context().addCookies([{ name: "surface", value: "docs", url: url("/") }])
         await writeFile(file, original)
